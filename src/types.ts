@@ -1,3 +1,5 @@
+import type { WeekData } from './week.ts';
+
 /**
  * What the flow plugin passes around: the few fields of the agents plugin's
  * sessions it reads (never what a session says or does: no `detail`, no
@@ -103,6 +105,12 @@ export interface History {
   lanes: Lane[];
   /** True for the sample data. */
   demo?: boolean;
+  /**
+   * The heat map's weeks (week.ts), added up by weekday and hour: given by
+   * `flow/history` with the history, never kept in its file (the hourly
+   * summary is kept apart, on disk).
+   */
+  week?: WeekData;
 }
 
 export const bandOf = (state: SpanState): Band =>

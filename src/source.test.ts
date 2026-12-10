@@ -60,8 +60,8 @@ test('a cache folder that can’t be written leaves the history in memory', asyn
 test('alerts: off by default; on, one per session blocked on you longer than asked', () => {
   const now = Date.parse('2026-12-09T11:42:00');
   const h = { ...demoHistory(now), demo: false };
-  assert.deepEqual(historyAlerts(h, { keepMs: KEEP, waitAlertMs: 0 }, now), []);
-  const alerts = historyAlerts(h, { keepMs: KEEP, waitAlertMs: 10 * MIN }, now);
+  assert.deepEqual(historyAlerts(h, { keepMs: KEEP, weeks: 4, waitAlertMs: 0 }, now), []);
+  const alerts = historyAlerts(h, { keepMs: KEEP, weeks: 4, waitAlertMs: 10 * MIN }, now);
   assert.deepEqual(alerts.map((a) => (a.title as Record<string, string>).es), ['shop-web te espera']);
   assert.equal(alerts[0]!.level, 'warn');
   assert.match((alerts[0]!.text as Record<string, string>).es!, /^permiso · 12 min$/);

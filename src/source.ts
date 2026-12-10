@@ -11,13 +11,13 @@
  * then it, and the agents' sessions, run all the time (see the README for
  * what that costs).
  */
-import { defineSource, t, type Alert, type Infer } from '@kiosko/sdk';
+import { createFormatters, defineSource, t, type Alert, type Infer, type Workday } from '@kiosko/sdk';
 import { demoHistory } from './demo.ts';
 import { compact, emptyHistory, LIMITS, observe, sessionsIn, stateNow } from './history.ts';
 import { each, fill, L, LOCALES, pick } from './i18n.ts';
-import { fileOf, loadHistory, saveHistory } from './store.ts';
+import { fileOf, liveFileOf, loadHistory, loadWeek, saveHistory, saveWeek, saveWeekSync, weekFileOf } from './store.ts';
 import { HISTORY, SESSIONS, type History } from './types.ts';
-import { createFormatters } from '@kiosko/sdk';
+import { aggregate, emptyWeek, fold, liveJson, weekJson, type WeekStore } from './week.ts';
 
 const HOUR = 3_600_000;
 
@@ -33,6 +33,19 @@ export const historyOptions = t.object({
       'Im RAM: Ein Neustart vergisst ihn. Mit zwei Tagen lässt sich heute mit gestern vergleichen.',
       '保存在内存中：重启电脑后清空。保留两天即可将今天与昨天比较。',
       '保存在記憶體中：重新開機後清空。保留兩天即可將今天與昨天比較。',
+    ),
+  }),
+  weeks: t.integer({
+    default: 4,
+    min: 1,
+    max: 8,
+    label: L('Weeks in the heat map', 'Semanas del mapa de calor', 'Wochen in der Heatmap', '热力图的周数', '熱力圖的週數'),
+    help: L(
+      'Added up by weekday and hour. An hourly summary of the last eight weeks is kept on disk, so a reboot doesn’t forget it.',
+      'Sumadas por día de la semana y hora. Se guarda en disco un resumen por hora de las últimas ocho semanas, así que reiniciar no lo borra.',
+      'Nach Wochentag und Stunde zusammengezählt. Eine stündliche Zusammenfassung der letzten acht Wochen wird auf der Festplatte gehalten, ein Neustart vergisst sie nicht.',
+      '按星期和小时累计。最近八周的每小时摘要保存在磁盘上，重启不会丢失。',
+      '按星期和小時累計。最近八週的每小時摘要保存在磁碟上，重新開機不會遺失。',
     ),
   }),
   waitAlertMs: t.duration({
@@ -57,12 +70,48 @@ interface Kept {
 
 const kept = new Map<string, Kept>();
 
-export function forgetHistory(): void {
-  kept.clear();
+/** The week's summary of each data file: loaded once, written when an hour closes, its hour going on every few minutes. */
+interface KeptWeek {
+  w?: WeekStore;
+  loaded: boolean;
+  /** When the hour going on was last written, and as far as what. */
+  liveAt: number;
+  liveTo: number;
 }
 
-/** One look: the history loaded the first time, moved on with the sessions, written when it changed. */
-export async function readHistory(opts: { cacheDir: string; profile?: string; now: number; sessions: unknown; keepMs: number; gapMs?: number }): Promise<History> {
+const weeks = new Map<string, KeptWeek>();
+
+/** How often the hour going on is written down, at most: what a power cut or a kill can lose of it. */
+export const LIVE_EVERY_MS = 10 * 60_000;
+
+export function forgetHistory(): void {
+  kept.clear();
+  weeks.clear();
+}
+
+/** The hour going on, as far as it got, at once: when the process ends (Kiosko quits, or the isolated process goes to sleep). */
+export function flushWeeks(): void {
+  for (const [file, k] of weeks) {
+    const live = k.w?.live;
+    if (!file || !live || live.rec <= 0 || live.to <= k.liveTo) continue;
+    try {
+      saveWeekSync(liveFileOf(file), liveJson(live));
+      k.liveTo = live.to;
+    } catch {
+      // A data folder that can't be written: nothing to do on the way out.
+    }
+  }
+}
+
+let exitHooked = false;
+const hookExit = () => {
+  if (exitHooked) return;
+  exitHooked = true;
+  process.once('exit', flushWeeks);
+};
+
+/** One look: the history loaded the first time, moved on with the sessions, written when it changed; the week's summary moved on with it. */
+export async function readHistory(opts: { cacheDir: string; dataDir?: string; profile?: string; now: number; sessions: unknown; keepMs: number; gapMs?: number; weeks?: number; workday?: Workday }): Promise<History> {
   const file = fileOf(opts.cacheDir, opts.profile);
   let k = kept.get(file);
   if (!k) kept.set(file, (k = { loaded: false }));
@@ -80,7 +129,37 @@ export async function readHistory(opts: { cacheDir: string; profile?: string; no
     // A cache folder that can't be written: the history still lives in memory.
   }
   // A copy: the next look changes the kept one in place.
-  return structuredClone(h);
+  const out = structuredClone(h);
+  const week = await weekOf(h, opts);
+  if (week) out.week = aggregate(week, h.at, opts.weeks ?? 4);
+  return out;
+}
+
+/** The week's summary moved on to this look: the hours closed written when one closed, the hour going on every ten minutes. */
+async function weekOf(h: History, opts: { dataDir?: string; profile?: string; workday?: Workday }): Promise<WeekStore> {
+  const file = opts.dataDir ? weekFileOf(opts.dataDir, opts.profile) : '';
+  let k = weeks.get(file);
+  if (!k) weeks.set(file, (k = { loaded: false, liveAt: 0, liveTo: 0 }));
+  if (!k.loaded) {
+    k.w = file ? await loadWeek(file) : undefined;
+    k.loaded = true;
+  }
+  const w = (k.w ??= emptyWeek());
+  const closed = fold(w, h, opts.workday);
+  if (!file) return w;
+  hookExit();
+  try {
+    if (closed) await saveWeek(file, weekJson(w));
+    const live = w.live;
+    if (live && live.rec > 0 && live.to > k.liveTo && (closed || h.at - k.liveAt >= LIVE_EVERY_MS)) {
+      await saveWeek(liveFileOf(file), liveJson(live));
+      k.liveAt = h.at;
+      k.liveTo = live.to;
+    }
+  } catch {
+    // A data folder that can't be written: the summary lives on in memory.
+  }
+  return w;
 }
 
 const STATE_ASKS = {
@@ -129,11 +208,14 @@ export const historySource = defineSource({
   read: (ctx) =>
     readHistory({
       cacheDir: ctx.cacheDir,
+      ...(ctx.dataDir ? { dataDir: ctx.dataDir } : {}),
       ...(ctx.profile ? { profile: ctx.profile } : {}),
       now: ctx.now,
       sessions: ctx.sources?.[SESSIONS],
       keepMs: ctx.options.keepMs,
       gapMs: Math.max(LIMITS.gapMs, 3 * ctx.intervalMs),
+      weeks: ctx.options.weeks,
+      workday: ctx.workday,
     }),
   alerts: ({ data, options, now }) => historyAlerts(data, options, now),
   demo: ({ now }): History => demoHistory(now),
