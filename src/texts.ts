@@ -63,3 +63,40 @@ export const COUNT: Record<string, Record<string, PluralForms>> = {
   sessions: { en: { one: '{n} session', other: '{n} sessions' }, es: { one: '{n} sesión', other: '{n} sesiones' }, de: { one: '{n} Sitzung', other: '{n} Sitzungen' }, 'zh-Hans': { other: '{n} 个会话' }, 'zh-Hant': { other: '{n} 個工作階段' } },
   more: { en: { one: '+{n} more', other: '+{n} more' }, es: { one: '+{n} más', other: '+{n} más' }, de: { one: '+{n} weitere', other: '+{n} weitere' }, 'zh-Hans': { other: '另 {n} 个' }, 'zh-Hant': { other: '另 {n} 個' } },
 };
+
+/** The heat map of the week (week-widget.ts). */
+export const W = {
+  waiting: L('Agent time waiting for you, per hour', 'Tiempo de agente esperándote, por hora', 'Agentenzeit, die auf dich wartet, pro Stunde', '每小时等你的智能体时间', '每小時等你的代理時間'),
+  response: L('Your median response', 'Tu respuesta mediana', 'Deine mittlere Antwortzeit', '你的响应时间中位数', '你的回應時間中位數'),
+  work: L('Agent time working, per hour', 'Tiempo de agente trabajando, por hora', 'Arbeitszeit der Agenten pro Stunde', '每小时智能体工作时间', '每小時代理工作時間'),
+  perHour: L('{v} min/h', '{v} min/h', '{v} Min./h', '{v} 分钟/时', '{v} 分鐘/時'),
+  sinceDay: L('since {d}', 'desde el {d}', 'seit {d}', '自 {d} 起', '自 {d} 起'),
+  hoursRange: L('{a}–{b} h', '{a}–{b} h', '{a}–{b} Uhr', '{a}–{b} 时', '{a}–{b} 時'),
+  noAnswers: L('no answers', 'sin respuestas', 'keine Antworten', '无回应', '無回應'),
+  noRecordYet: L('No record yet: the map fills in hour by hour', 'Aún sin registro: el mapa se llena hora a hora', 'Noch keine Aufzeichnung: Die Karte füllt sich Stunde um Stunde', '尚无记录：热力图会逐小时填充', '尚無紀錄：熱力圖會逐小時填充'),
+  tooSmall: L('Too small for the week', 'Demasiado pequeño para la semana', 'Zu klein für die Woche', '太小，无法显示一周', '太小，無法顯示一週'),
+  // What the cells say, in words.
+  peak: L('Waits for you most: {when} · {v}', 'Lo que más te espera: {when} · {v}', 'Am meisten wartet auf dich: {when} · {v}', '最常等你的时候：{when} · {v}', '最常等你的時候：{when} · {v}'),
+  fastest: L('You answer fastest {fast}: {a} ({b} {slow})', 'Respondes antes {fast}: {a} ({b} {slow})', 'Du antwortest {fast} am schnellsten: {a} ({b} {slow})', '你{fast}回应最快：{a}（{slow} {b}）', '你{fast}回應最快：{a}（{slow} {b}）'),
+  day: L('The day that waits most: {day} · {v} (others {o})', 'El día que más te esperan: {day} · {v} (resto, {o})', 'Am meisten wartet es {day}: {v} (sonst {o})', '等你最多的一天：{day} · {v}（其他 {o}）', '等你最多的一天：{day} · {v}（其他 {o}）'),
+  calm: L('Little waits for you: {v} on average', 'Poco te espera: {v} de media', 'Wenig wartet auf dich: {v} im Schnitt', '很少等你：平均 {v}', '很少等你：平均 {v}'),
+  more: L('Conclusions after a week of record: {n} of {need} days', 'Conclusiones tras una semana de registro: {n} de {need} días', 'Schlüsse nach einer Woche Aufzeichnung: {n} von {need} Tagen', '记录满一周后给出结论：已有 {n}/{need} 天', '紀錄滿一週後給出結論：已有 {n}/{need} 天'),
+  // The detail of a cell.
+  record: L('Record: {d} in {w} of {n} weeks', 'Registro: {d} en {w} de {n} semanas', 'Aufzeichnung: {d} in {w} von {n} Wochen', '记录：{n} 周中的 {w} 周，共 {d}', '紀錄：{n} 週中的 {w} 週，共 {d}'),
+  split: L('blocked {b} · finished {f}', 'bloqueada {b} · terminada {f}', 'blockiert {b} · fertig {f}', '阻塞 {b} · 完成 {f}', '阻塞 {b} · 完成 {f}'),
+  tapCell: L('Tap a cell for its detail', 'Toca una celda para ver su detalle', 'Tippe auf eine Zelle für Details', '点按单元格查看详情', '點按儲存格查看詳情'),
+} satisfies Record<string, Localized>;
+
+export const PART: Record<'morning' | 'afternoon' | 'evening', Localized> = {
+  morning: L('in the morning', 'por la mañana', 'vormittags', '上午', '上午'),
+  afternoon: L('in the afternoon', 'por la tarde', 'nachmittags', '下午', '下午'),
+  evening: L('in the evening', 'por la noche', 'abends', '晚上', '晚上'),
+};
+
+export const WEEKS: Record<string, PluralForms> = {
+  en: { one: 'last week', other: 'last {n} weeks' },
+  es: { one: 'última semana', other: 'últimas {n} semanas' },
+  de: { one: 'letzte Woche', other: 'letzte {n} Wochen' },
+  'zh-Hans': { other: '最近 {n} 周' },
+  'zh-Hant': { other: '最近 {n} 週' },
+};

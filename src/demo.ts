@@ -7,6 +7,7 @@
  */
 import { dayKey, dayStart } from './history.ts';
 import type { History, Lane, Mark, SpanState } from './types.ts';
+import { aggregate, emptyWeek, hourStart, nextHour, type Bucket, type WeekData } from './week.ts';
 
 const MIN = 60_000;
 
@@ -110,13 +111,19 @@ const PLANS: Plan[] = [
   },
 ];
 
-export type DemoCase = 'morning' | 'nobody' | 'empty' | 'rebooted';
+export type DemoCase = 'morning' | 'nobody' | 'empty' | 'rebooted' | 'young';
 
-/** The sample history at `now`. `nobody`: no one waiting; `empty`: no sessions yet; `rebooted`: the record starts 50 minutes ago. */
+/**
+ * The sample history at `now`. `nobody`: no one waiting; `empty`: no
+ * sessions yet, no weeks; `rebooted`: the record starts 50 minutes ago (the
+ * weeks, on disk, are still there); `young`: the morning, and only two days
+ * of weeks.
+ */
 export function demoHistory(now: number, which: DemoCase = 'morning'): History {
   const since = which === 'rebooted' ? now - 50 * MIN : Math.min(now - 190 * MIN, dayStart(now));
   const h: History = { v: 1, since, at: now, gaps: [], lanes: [], demo: true };
   if (which === 'empty') return h;
+  h.week = demoWeek(now, which === 'young' ? 2 : 5 * 7);
   const today = dayKey(now);
   for (const p of PLANS) {
     let t = now - p.ago * MIN;
@@ -145,4 +152,64 @@ export function demoHistory(now: number, which: DemoCase = 'morning'): History {
     for (const lane of h.lanes) delete lane.apiError;
   }
   return h;
+}
+
+/** A small deterministic noise (mulberry32), so the sample weeks look the same every time. */
+function noise(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Made-up weeks for the heat map: `days` days back from `now`, the computer
+ * on from 07:00 to midnight (the nights, no record), agents at work on
+ * weekdays from 8 to 19; on Tuesdays from 9 to 11 they wait for you most
+ * (a planning meeting, say), and after lunch a little; you answer slowly in
+ * the morning and fast in the afternoon. Saturdays a little, Sundays nothing.
+ */
+export function demoWeek(now: number, days: number, weeks = 4): WeekData {
+  const rnd = noise(42);
+  const store = emptyWeek();
+  const start = hourStart(dayStart(now) - (days - 1) * 24 * 3_600_000);
+  const cur = hourStart(now);
+  for (let t = start; t <= cur; t = nextHour(t)) {
+    const d = new Date(t);
+    const hour = d.getHours(), dow = (d.getDay() + 6) % 7; // 0 Monday
+    if (hour < 7) continue; // the computer is off: no record
+    const rec = t === cur ? Math.round((now - t) / 1000) : 3600;
+    const k = rec / 3600;
+    const j = (x: number) => Math.max(0, Math.round(x * (0.7 + rnd() * 0.6) * k * 60));
+    const b: Bucket = { t, to: t === cur ? now : nextHour(t), rec, work: 0, blk: 0, done: 0, doneW: 0, rb: [], rd: [] };
+    const weekday = dow < 5;
+    if (weekday && hour >= 8 && hour < 19) {
+      const lunch = hour === 13;
+      b.work = j(lunch ? 15 : 55);
+      b.blk = j(dow === 1 && hour >= 9 && hour < 11 ? 22 : hour === 14 || hour === 15 ? 9 : 3);
+      b.done = j(dow === 1 && hour >= 9 && hour < 11 ? 12 : lunch ? 25 : 6);
+      b.doneW = hour >= 9 && hour < 17 ? b.done : 0; // the default working hours
+      const answers = Math.round(1 + rnd() * 3);
+      for (let i = 0; i < answers; i++) {
+        const typical = hour < 14 ? 7 : hour < 19 ? 2.5 : 4; // minutes
+        b.rb.push(Math.round(typical * 60 * (0.5 + rnd())));
+        if (rnd() < 0.5) b.rd.push(Math.round(typical * 60 * 1.4 * (0.5 + rnd())));
+      }
+    } else if (weekday && hour >= 20 && hour < 23 && rnd() < 0.3) {
+      b.work = j(25);
+      b.done = j(30);
+      b.rb.push(Math.round(5 * 60 * (0.5 + rnd())));
+    } else if (dow === 5 && hour >= 10 && hour < 13 && rnd() < 0.6) {
+      b.work = j(20);
+      b.blk = j(2);
+      b.done = j(25);
+    }
+    store.buckets.set(t, b);
+  }
+  store.upTo = cur;
+  return aggregate(store, now, weeks);
 }
