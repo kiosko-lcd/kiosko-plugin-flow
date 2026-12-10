@@ -111,19 +111,13 @@ const PLANS: Plan[] = [
   },
 ];
 
-export type DemoCase = 'morning' | 'nobody' | 'empty' | 'rebooted' | 'young';
+export type DemoCase = 'morning' | 'nobody' | 'empty' | 'rebooted';
 
-/**
- * The sample history at `now`. `nobody`: no one waiting; `empty`: no
- * sessions yet, no weeks; `rebooted`: the record starts 50 minutes ago (the
- * weeks, on disk, are still there); `young`: the morning, and only two days
- * of weeks.
- */
+/** The sample history at `now`. `nobody`: no one waiting; `empty`: no sessions yet; `rebooted`: the record starts 50 minutes ago. */
 export function demoHistory(now: number, which: DemoCase = 'morning'): History {
   const since = which === 'rebooted' ? now - 50 * MIN : Math.min(now - 190 * MIN, dayStart(now));
   const h: History = { v: 1, since, at: now, gaps: [], lanes: [], demo: true };
   if (which === 'empty') return h;
-  h.week = demoWeek(now, which === 'young' ? 2 : 5 * 7);
   const today = dayKey(now);
   for (const p of PLANS) {
     let t = now - p.ago * MIN;

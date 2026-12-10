@@ -2,16 +2,18 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createBaseContext, DEFAULT_WORKDAY, THEMES } from '@kiosko/sdk';
 import { renderWidget, tapWidget, widgetState } from '@kiosko/sdk/testing';
-import { demoHistory, demoWeek, type DemoCase } from './demo.ts';
+import { demoWeek } from './demo.ts';
 import { binOf, insightsOf, nice, scaleMax, valueOf } from './insights.ts';
 import { lightness, ramp, zeroStep } from './ramp.ts';
-import { HISTORY } from './types.ts';
+import { WEEK } from './types.ts';
 import { axesOf, gridLayout, week, weekOptions, weekPlan, type WeekOptions } from './week-widget.ts';
 import type { Cell, WeekData } from './week.ts';
 
 const NOW = Date.parse('2026-12-09T11:42:00');
 const LOCALES = ['en', 'es', 'de', 'zh-Hans', 'zh-Hant'];
-const of = (which: DemoCase = 'morning') => ({ [HISTORY]: demoHistory(NOW, which) });
+type Case = 'weeks' | 'young' | 'empty';
+/** Five weeks of sample data; two days; or a summary with nothing recorded yet. */
+const of = (which: Case = 'weeks') => ({ [WEEK]: demoWeek(NOW, which === 'young' ? 2 : which === 'empty' ? 0 : 35) });
 const all = (r: { texts: string[] }) => r.texts.join(' | ');
 const opts = (o: Partial<WeekOptions> = {}): WeekOptions => ({ ...(weekOptions.default as WeekOptions), ...o });
 const SIZES = [
@@ -29,7 +31,7 @@ const SIZES = [
 test('it paints inside its box at the sizes panels have, in every language, case, metric and theme', () => {
   for (const size of SIZES) {
     for (const locale of LOCALES) {
-      for (const which of ['morning', 'young', 'empty'] as const) {
+      for (const which of ['weeks', 'young', 'empty'] as const) {
         for (const metric of size.w === 1920 || size.w === 172 || size.w === 800 ? (['waiting', 'response', 'work'] as const) : (['waiting'] as const)) {
           const r = renderWidget(week, { now: NOW, locale, size, sources: of(which), options: { metric } });
           assert.equal(r.error, undefined, `${size.w}×${size.h} ${locale} ${which} ${metric}`);

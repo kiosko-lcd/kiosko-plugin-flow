@@ -8,17 +8,18 @@
  * outlined. Beside or under it, two or three things it says in words, once
  * there is a week of record; a tap on a cell shows it in numbers.
  *
- * Made from the hourly summary `flow/history` keeps on disk (week.ts).
+ * Made from `flow/week`: the hourly summary `flow/history` keeps on disk
+ * (week.ts), added up by weekday and hour.
  */
 import { defineWidget, drawEmpty, t, type Box, type Graphics, type Infer, type RenderContext, type TapContext, type Workday } from '@kiosko/sdk';
 import { scheduleOn } from '@kiosko/sdk';
-import { demoHistory } from './demo.ts';
+import { demoWeek } from './demo.ts';
 import { fill, L, LOCALES, langOf, nf } from './i18n.ts';
 import { answersOf, binOf, insightsOf, MIN_REC, scaleMax, valueOf, waitOf, type Insight, type Metric } from './insights.ts';
 import { ramp, zeroStep } from './ramp.ts';
 import { median } from './stats.ts';
 import { COUNT, PART, T, W, WEEKS } from './texts.ts';
-import { HISTORY, type History } from './types.ts';
+import { WEEK } from './types.ts';
 import { cellOf, type Cell, type WeekData } from './week.ts';
 import { hatch } from './widget.ts';
 
@@ -60,7 +61,7 @@ export type WeekOptions = Infer<typeof weekOptions>;
 export type WeekView = { cell: number } | null | undefined;
 type Ctx = RenderContext<WeekOptions, unknown>;
 
-const weekOf = (sources: Record<string, unknown> | undefined) => (sources?.[HISTORY] as History | undefined)?.week;
+const weekOf = (sources: Record<string, unknown> | undefined) => sources?.[WEEK] as WeekData | undefined;
 
 // ---------- where everything goes ----------
 
@@ -312,7 +313,8 @@ export function render(g: Graphics, ctx: Ctx) {
   }
   const metric = o.metric as Metric;
   const values = week.cells.map((x) => valueOf(x, metric, o.finished));
-  const max = scaleMax(values, week.cells.map((x) => x.rec));
+  // A floor to the scale: a first week of a few quiet minutes isn't painted as if they were the worst.
+  const max = Math.max(scaleMax(values, week.cells.map((x) => x.rec)), metric === 'response' ? 2 : 5);
   const colors = scaleOf(ctx, metric);
   const view = ctx.view as WeekView;
   const selected = view && Number.isInteger(view.cell) && view.cell >= 0 && view.cell < 168 ? view.cell : undefined;
@@ -535,7 +537,7 @@ export const week = defineWidget({
   category: 'agents',
   tags: ['productivity', 'heatmap'],
   size: { min: { w: 160, h: 120 }, preferred: { w: 1280, h: 308 } },
-  sources: [HISTORY],
+  sources: [WEEK],
   options: weekOptions,
   // The cell of now moves on the hour, a cell's colour as the hour fills: a repaint a minute is plenty.
   redraw: 'minute',
@@ -544,7 +546,7 @@ export const week = defineWidget({
   tap,
   empty: ({ sources }) => {
     const w = weekOf(sources);
-    return !!(sources?.[HISTORY] as History | undefined) && !w?.cells.some((x) => x.rec >= MIN_REC);
+    return !!w && !w.cells.some((x) => x.rec >= MIN_REC);
   },
-  demo: ({ now }) => ({ sources: { [HISTORY]: demoHistory(now) } }),
+  demo: ({ now }) => ({ sources: { [WEEK]: demoWeek(now, 5 * 7) } }),
 });

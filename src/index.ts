@@ -8,13 +8,13 @@
  */
 import { definePlugin } from '@kiosko/sdk';
 import { L, LANGUAGES } from './i18n.ts';
-import { historySource } from './source.ts';
+import { historySource, weekSource } from './source.ts';
 import { SESSIONS } from './types.ts';
 import { VERSION } from './version.ts';
 import { timeline } from './widget.ts';
 import { week } from './week-widget.ts';
 
-export { historySource } from './source.ts';
+export { historySource, weekSource } from './source.ts';
 export { timeline } from './widget.ts';
 export { week } from './week-widget.ts';
 
@@ -42,7 +42,7 @@ export default definePlugin({
   // git only on a tap, for the branch of the session tapped (`git branch --show-current`, read only).
   permissions: { exec: ['git'], sources: [SESSIONS] },
   resources: {
-    memoryMb: 15,
+    memoryMb: 40,
     cpu: 'low',
     note: L(
       'A look at the sessions when they change and once a minute; the history is a few dozen kilobytes in RAM, the weeks’ hourly summary up to about a hundred kilobytes on disk, written once an hour (and the hour going on, a few hundred bytes, every ten minutes).',
@@ -53,7 +53,7 @@ export default definePlugin({
     ),
   },
   widgets: [timeline, week],
-  sources: [historySource],
+  sources: [historySource, weekSource],
   templates: [
     {
       id: 'flow',

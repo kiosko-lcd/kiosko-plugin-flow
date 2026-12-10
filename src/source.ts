@@ -16,8 +16,9 @@ import { demoHistory } from './demo.ts';
 import { compact, emptyHistory, LIMITS, observe, sessionsIn, stateNow } from './history.ts';
 import { each, fill, L, LOCALES, pick } from './i18n.ts';
 import { fileOf, liveFileOf, loadHistory, loadWeek, saveHistory, saveWeek, saveWeekSync, weekFileOf } from './store.ts';
-import { HISTORY, SESSIONS, type History } from './types.ts';
-import { aggregate, emptyWeek, fold, liveJson, weekJson, type WeekStore } from './week.ts';
+import { HISTORY, SESSIONS, WEEK, type History } from './types.ts';
+import { aggregate, emptyWeek, fold, liveJson, weekJson, type WeekData, type WeekStore } from './week.ts';
+import { demoWeek } from './demo.ts';
 
 const HOUR = 3_600_000;
 
@@ -33,19 +34,6 @@ export const historyOptions = t.object({
       'Im RAM: Ein Neustart vergisst ihn. Mit zwei Tagen lässt sich heute mit gestern vergleichen.',
       '保存在内存中：重启电脑后清空。保留两天即可将今天与昨天比较。',
       '保存在記憶體中：重新開機後清空。保留兩天即可將今天與昨天比較。',
-    ),
-  }),
-  weeks: t.integer({
-    default: 4,
-    min: 1,
-    max: 8,
-    label: L('Weeks in the heat map', 'Semanas del mapa de calor', 'Wochen in der Heatmap', '热力图的周数', '熱力圖的週數'),
-    help: L(
-      'Added up by weekday and hour. An hourly summary of the last eight weeks is kept on disk, so a reboot doesn’t forget it.',
-      'Sumadas por día de la semana y hora. Se guarda en disco un resumen por hora de las últimas ocho semanas, así que reiniciar no lo borra.',
-      'Nach Wochentag und Stunde zusammengezählt. Eine stündliche Zusammenfassung der letzten acht Wochen wird auf der Festplatte gehalten, ein Neustart vergisst sie nicht.',
-      '按星期和小时累计。最近八周的每小时摘要保存在磁盘上，重启不会丢失。',
-      '按星期和小時累計。最近八週的每小時摘要保存在磁碟上，重新開機不會遺失。',
     ),
   }),
   waitAlertMs: t.duration({
@@ -111,7 +99,7 @@ const hookExit = () => {
 };
 
 /** One look: the history loaded the first time, moved on with the sessions, written when it changed; the week's summary moved on with it. */
-export async function readHistory(opts: { cacheDir: string; dataDir?: string; profile?: string; now: number; sessions: unknown; keepMs: number; gapMs?: number; weeks?: number; workday?: Workday }): Promise<History> {
+export async function readHistory(opts: { cacheDir: string; dataDir?: string; profile?: string; now: number; sessions: unknown; keepMs: number; gapMs?: number; workday?: Workday }): Promise<History> {
   const file = fileOf(opts.cacheDir, opts.profile);
   let k = kept.get(file);
   if (!k) kept.set(file, (k = { loaded: false }));
@@ -130,9 +118,27 @@ export async function readHistory(opts: { cacheDir: string; dataDir?: string; pr
   }
   // A copy: the next look changes the kept one in place.
   const out = structuredClone(h);
-  const week = await weekOf(h, opts);
-  if (week) out.week = aggregate(week, h.at, opts.weeks ?? 4);
+  await weekOf(h, opts);
   return out;
+}
+
+/**
+ * The heat map's cells, from the summary the history keeps (it runs first:
+ * `flow/week` reads `flow/history`). Rounded to whole minutes, so the data
+ * changes, and the heat map is painted again, at most about once a minute,
+ * not at every look of the history.
+ */
+export async function readWeek(opts: { dataDir?: string; profile?: string; now: number; weeks: number }): Promise<WeekData> {
+  const file = opts.dataDir ? weekFileOf(opts.dataDir, opts.profile) : '';
+  let w = weeks.get(file)?.w;
+  // Not made yet in this process (the history hasn't looked): what is on disk, read only.
+  if (!w && file) w = await loadWeek(file);
+  return roundWeek(aggregate(w ?? emptyWeek(), opts.now, opts.weeks));
+}
+
+const toMin = (s: number) => Math.round(s / 60) * 60;
+function roundWeek(d: WeekData): WeekData {
+  return { ...d, cells: d.cells.map((c) => ({ ...c, rec: toMin(c.rec), work: toMin(c.work), blk: toMin(c.blk), done: toMin(c.done), doneW: toMin(c.doneW) })) };
 }
 
 /** The week's summary moved on to this look: the hours closed written when one closed, the hour going on every ten minutes. */
@@ -214,7 +220,6 @@ export const historySource = defineSource({
       sessions: ctx.sources?.[SESSIONS],
       keepMs: ctx.options.keepMs,
       gapMs: Math.max(LIMITS.gapMs, 3 * ctx.intervalMs),
-      weeks: ctx.options.weeks,
       workday: ctx.workday,
     }),
   alerts: ({ data, options, now }) => historyAlerts(data, options, now),
@@ -222,3 +227,43 @@ export const historySource = defineSource({
 });
 
 export { HISTORY, LOCALES };
+
+export const weekOptions = t.object({
+  weeks: t.integer({
+    default: 4,
+    min: 1,
+    max: 8,
+    label: L('Weeks in the heat map', 'Semanas del mapa de calor', 'Wochen in der Heatmap', '热力图的周数', '熱力圖的週數'),
+    help: L(
+      'Added up by weekday and hour. An hourly summary of the last eight weeks is kept on disk, so a reboot doesn’t forget it.',
+      'Sumadas por día de la semana y hora. Se guarda en disco un resumen por hora de las últimas ocho semanas, así que reiniciar no lo borra.',
+      'Nach Wochentag und Stunde zusammengezählt. Eine stündliche Zusammenfassung der letzten acht Wochen wird auf der Festplatte gehalten, ein Neustart vergisst sie nicht.',
+      '按星期和小时累计。最近八周的每小时摘要保存在磁盘上，重启不会丢失。',
+      '按星期和小時累計。最近八週的每小時摘要保存在磁碟上，重新開機不會遺失。',
+    ),
+  }),
+});
+
+export type WeekSourceOptions = Infer<typeof weekOptions>;
+
+export const weekSource = defineSource({
+  id: 'week',
+  name: L('Agents’ weeks', 'Semanas de los agentes', 'Wochen der Agenten', '智能体的各周', '代理的各週'),
+  description: L(
+    'The hourly summary of the agents’ history, added up by weekday and hour over the last weeks, for the heat map. Kept on disk, eight weeks at most.',
+    'El resumen por hora de la historia de los agentes, sumado por día de la semana y hora en las últimas semanas, para el mapa de calor. Guardado en disco, ocho semanas como mucho.',
+    'Die stündliche Zusammenfassung des Agentenverlaufs, nach Wochentag und Stunde über die letzten Wochen zusammengezählt, für die Heatmap. Auf der Festplatte, höchstens acht Wochen.',
+    '智能体历史的每小时摘要，按星期和小时累计最近几周，用于热力图。保存在磁盘上，最多八周。',
+    '代理歷史的每小時摘要，按星期和小時累計最近幾週，用於熱力圖。保存在磁碟上，最多八週。',
+  ),
+  // The history makes the summary at each look; this only adds it up, after it (and when it changes).
+  sources: [HISTORY],
+  options: weekOptions,
+  intervalMs: 60_000,
+  minIntervalMs: 30_000,
+  timeoutMs: 20_000,
+  read: (ctx) => readWeek({ ...(ctx.dataDir ? { dataDir: ctx.dataDir } : {}), ...(ctx.profile ? { profile: ctx.profile } : {}), now: (ctx.sources?.[HISTORY] as History | undefined)?.at ?? ctx.now, weeks: ctx.options.weeks }),
+  demo: ({ now }): WeekData => demoWeek(now, 5 * 7),
+});
+
+export { WEEK };

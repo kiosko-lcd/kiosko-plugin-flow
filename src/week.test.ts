@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DEFAULT_WORKDAY } from '@kiosko/sdk';
 import { emptyHistory, observe } from './history.ts';
-import { forgetHistory, flushWeeks, readHistory } from './source.ts';
+import { forgetHistory, flushWeeks, readHistory, readWeek } from './source.ts';
 import { liveFileOf, loadWeek, weekFileOf } from './store.ts';
 import type { History, SessionIn } from './types.ts';
 import { aggregate, cellOf, emptyWeek, fold, hourStart, liveJson, measure, nextHour, parseWeek, prune, weekJson, WEEK_LIMITS, type Bucket, type WeekStore } from './week.ts';
@@ -246,9 +246,8 @@ test('the source keeps the summary on disk: closed hours when an hour closes, th
   try {
     forgetHistory();
     const t0 = at('2026-12-08T10:50:00');
-    const look = (m: number) => readHistory({ cacheDir: cache, dataDir: data, now: t0 + m * MIN, sessions: { sessions: working(t0) }, keepMs: 48 * HOUR, weeks: 4, workday: DEFAULT_WORKDAY });
-    const first = await look(0);
-    assert.ok(first.week, 'the weeks, with the history');
+    const look = (m: number) => readHistory({ cacheDir: cache, dataDir: data, now: t0 + m * MIN, sessions: { sessions: working(t0) }, keepMs: 48 * HOUR, workday: DEFAULT_WORKDAY });
+    await look(0);
     const file = weekFileOf(data);
     assert.ok(!existsSync(liveFileOf(file)), 'nothing recorded yet');
     await look(1);
@@ -266,8 +265,16 @@ test('the source keeps the summary on disk: closed hours when an hour closes, th
     flushWeeks();
     const live = JSON.parse(readFileSync(liveFileOf(file), 'utf8')) as { hour: number[] };
     assert.equal(live.hour[1], t0 + 24 * MIN, 'as far as it got');
-    // The history's file in RAM never carries the weeks.
-    assert.doesNotMatch(readFileSync(join(cache, 'history.json'), 'utf8'), /"week"/);
+    // flow/week: the cells, from the summary in memory, in whole minutes.
+    const week = await readWeek({ dataDir: data, now: t0 + 24 * MIN, weeks: 4 });
+    const tue10 = week.cells[1 * 24 + 10]!;
+    assert.equal(tue10.rec, 600);
+    assert.equal(week.cells[1 * 24 + 11]!.rec % 60, 0, 'whole minutes');
+    assert.equal((await readWeek({ dataDir: data, now: t0 + 24 * MIN + 20_000, weeks: 4 })).cells[1 * 24 + 11]!.rec, week.cells[1 * 24 + 11]!.rec, 'the same within the minute: no repaint');
+    // After a restart of the process, before the history looks: what is on disk.
+    forgetHistory();
+    const cold = await readWeek({ dataDir: data, now: t0 + 30 * MIN, weeks: 4 });
+    assert.equal(cold.cells[1 * 24 + 10]!.rec, 600);
   } finally {
     rmSync(cache, { recursive: true, force: true });
     rmSync(data, { recursive: true, force: true });
