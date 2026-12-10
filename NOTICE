@@ -13,8 +13,10 @@ their makers'; this plugin is not made, endorsed or supported by any of
 them.
 
 What it keeps is the user's data: a history of those states in the plugin's
-cache folder (in RAM on Linux), on the user's machine only. It sends
-nothing anywhere.
+cache folder (in RAM on Linux), and an hourly summary of the last eight
+weeks (time working and waiting, and how long answers took; no project
+names) in its data folder, on the user's machine only. It sends nothing
+anywhere.
 
 Costs are the agents plugin's estimate at API list prices, not what a
 subscription costs.
@@ -23,4 +25,5 @@ Sample data
 -----------
 The sample data of the gallery, the editor and docs/ (src/demo.ts) is made
 up: invented projects (shop-web, payments-api, user-manual, mobile-app,
-infra, db-migration) and invented sessions.
+infra, db-migration), invented sessions and five invented weeks for the
+heat map.

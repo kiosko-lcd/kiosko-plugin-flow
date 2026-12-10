@@ -1,7 +1,7 @@
 {
   "name": "kiosko-plugin-flow",
-  "version": "0.1.0",
-  "description": "Your AI coding agents, seen for productivity: a lane per session over the last hours (working, blocked on you, finished and waiting for your next task, idle), who is waiting for you right now and since when, and today's figures that show the real bottleneck: how much agent time is lost waiting for you, your response time, how many work at once and what it cost. Made from the agents plugin's sessions; it reads nothing of what the sessions say.",
+  "version": "0.2.0",
+  "description": "Your AI coding agents, seen for productivity: a lane per session over the last hours (working, blocked on you, finished and waiting for your next task, idle), who is waiting for you right now and since when, today's figures that show the real bottleneck (how much agent time is lost waiting for you, your response time, how many work at once and what it cost), and a weekly heat map of when, by weekday and hour, you are the bottleneck. Made from the agents plugin's sessions; it reads nothing of what the sessions say.",
   "type": "module",
   "license": "MIT",
   "author": "Loksly <info@kioskolcd.dev> (https://kioskolcd.dev)",
@@ -16,7 +16,8 @@
     "claude-code",
     "codex",
     "gemini-cli",
-    "antigravity"
+    "antigravity",
+    "heatmap"
   ],
   "homepage": "https://github.com/kiosko-lcd/kiosko-plugin-flow#readme",
   "repository": {
