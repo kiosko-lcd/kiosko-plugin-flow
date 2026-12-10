@@ -1,0 +1,26 @@
+kiosko-plugin-flow
+Copyright (c) 2026 Loksly. MIT licence (see LICENSE).
+
+AI agents
+---------
+This plugin reads the sessions of AI coding agents (Claude Code, Codex,
+Gemini CLI, Antigravity CLI and others) only as the Kiosko plugin "AI
+agents" (kiosko-plugin-agents) gives them to Kiosko: of each, its state and
+since when, its project and folder, its agent and model, and the totals of
+tokens and cost that plugin counts. It never reads what a session says or
+does. Claude Code, Codex, Gemini CLI, Antigravity and the other agents are
+their makers'; this plugin is not made, endorsed or supported by any of
+them.
+
+What it keeps is the user's data: a history of those states in the plugin's
+cache folder (in RAM on Linux), on the user's machine only. It sends
+nothing anywhere.
+
+Costs are the agents plugin's estimate at API list prices, not what a
+subscription costs.
+
+Sample data
+-----------
+The sample data of the gallery, the editor and docs/ (src/demo.ts) is made
+up: invented projects (shop-web, payments-api, user-manual, mobile-app,
+infra, db-migration) and invented sessions.

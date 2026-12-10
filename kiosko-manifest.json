@@ -1,0 +1,586 @@
+{
+  "manifest": 1,
+  "id": "flow",
+  "package": "kiosko-plugin-flow",
+  "name": {
+    "en": "Agents’ flow",
+    "es": "Flujo de los agentes",
+    "de": "Fluss der Agenten",
+    "zh-Hans": "智能体工作流",
+    "zh-Hant": "代理工作流"
+  },
+  "version": "0.1.0",
+  "description": {
+    "en": "Your AI coding agents seen for productivity: a lane per session over the last hours (working, blocked on you, finished and waiting for your next task, idle), who is waiting for you right now and since when, and today’s figures that show the real bottleneck: how much agent time is lost waiting for you, your response time, how many work at once and what it cost. Made from the AI agents plugin’s sessions; nothing of what they say is read.",
+    "es": "Tus agentes de programación con IA vistos para la productividad: un carril por sesión en las últimas horas (trabajando, bloqueada por ti, terminada esperando tu siguiente encargo, parada), quién te espera ahora y desde cuándo, y las cifras de hoy que muestran el cuello de botella real: cuánto tiempo de agente se pierde esperándote, tu tiempo de respuesta, cuántas trabajan a la vez y cuánto ha costado. A partir de las sesiones del plugin Agentes IA; no se lee nada de lo que dicen.",
+    "de": "Deine KI-Coding-Agenten aus Sicht der Produktivität: eine Spur pro Sitzung über die letzten Stunden (arbeitet, wartet auf dich, fertig und wartet auf den nächsten Auftrag, untätig), wer gerade auf dich wartet und seit wann, und die Zahlen von heute, die den echten Engpass zeigen: wie viel Agentenzeit mit Warten auf dich verloren geht, deine Antwortzeit, wie viele gleichzeitig arbeiten und was es gekostet hat. Aus den Sitzungen des Plugins KI-Agenten; nichts von dem, was sie sagen, wird gelesen.",
+    "zh-Hans": "从生产力角度看你的 AI 编程智能体：过去几小时每个会话一条泳道（工作中、等你处理、完成并等待新任务、空闲），现在谁在等你、等了多久，以及显示真正瓶颈的今日数字：有多少智能体时间浪费在等你上、你的响应时间、同时有几个在工作、花了多少钱。数据来自“AI 智能体”插件的会话；不读取会话的任何内容。",
+    "zh-Hant": "從生產力角度看你的 AI 程式設計代理：過去幾小時每個工作階段一條泳道（工作中、等你處理、完成並等待新任務、閒置），現在誰在等你、等了多久，以及顯示真正瓶頸的今日數字：有多少代理時間浪費在等你上、你的回應時間、同時有幾個在工作、花了多少錢。資料來自「AI 代理」外掛的工作階段；不讀取工作階段的任何內容。"
+  },
+  "author": "Loksly",
+  "license": "MIT",
+  "homepage": "https://github.com/kiosko-lcd/kiosko-plugin-flow#readme",
+  "repository": "https://github.com/kiosko-lcd/kiosko-plugin-flow",
+  "icon": "chart-gantt",
+  "sdk": "^0.2.24",
+  "platforms": [
+    "linux",
+    "darwin",
+    "win32"
+  ],
+  "languages": [
+    "en",
+    "es",
+    "de",
+    "zh-Hant",
+    "zh-Hans"
+  ],
+  "categories": [
+    "agents"
+  ],
+  "tags": [
+    "productivity",
+    "timeline"
+  ],
+  "permissions": {
+    "exec": [
+      "git"
+    ],
+    "sources": [
+      "agents/sessions"
+    ]
+  },
+  "riskyOptions": [],
+  "requires": [
+    {
+      "type": "agents/sessions",
+      "plugin": "agents"
+    }
+  ],
+  "capabilities": [
+    "source-deps"
+  ],
+  "kiosko": "0.2.17",
+  "optional": [],
+  "widgets": [
+    {
+      "type": "flow/timeline",
+      "name": {
+        "en": "Agents’ flow",
+        "es": "Flujo de los agentes",
+        "de": "Fluss der Agenten",
+        "zh-Hans": "智能体工作流",
+        "zh-Hant": "代理工作流"
+      },
+      "description": {
+        "en": "Your AI agents seen for productivity: a lane per session over the last hours (working, blocked on you, finished awaiting a task, idle), who waits for you now and since when, and today’s figures: time waiting for you, your response time, sessions at once, cost.",
+        "es": "Tus agentes IA vistos para la productividad: un carril por sesión en las últimas horas (trabajando, bloqueada por ti, terminada sin encargo, parada), quién te espera ahora y desde cuándo, y las cifras de hoy: tiempo esperándote, tu tiempo de respuesta, sesiones a la vez, coste.",
+        "de": "Deine KI-Agenten aus Sicht der Produktivität: eine Spur pro Sitzung über die letzten Stunden (arbeitet, wartet auf dich, fertig ohne Auftrag, untätig), wer jetzt auf dich wartet und seit wann, und die Zahlen von heute: Zeit, die auf dich wartet, deine Antwortzeit, gleichzeitige Sitzungen, Kosten.",
+        "zh-Hans": "从生产力角度看你的 AI 智能体：过去几小时每个会话一条泳道（工作中、等你处理、完成待新任务、空闲），现在谁在等你、等了多久，以及今天的数字：等你的时间、你的响应时间、同时进行的会话、费用。",
+        "zh-Hant": "從生產力角度看你的 AI 代理：過去幾小時每個工作階段一條泳道（工作中、等你處理、完成待新任務、閒置），現在誰在等你、等了多久，以及今天的數字：等你的時間、你的回應時間、同時進行的工作階段、費用。"
+      },
+      "icon": "chart-gantt",
+      "category": "agents",
+      "tags": [
+        "productivity",
+        "timeline"
+      ],
+      "size": {
+        "min": {
+          "w": 160,
+          "h": 120
+        },
+        "preferred": {
+          "w": 1280,
+          "h": 308
+        }
+      },
+      "chrome": "card",
+      "sources": [
+        "flow/history"
+      ],
+      "options": {
+        "default": {
+          "hours": 3,
+          "period": "today",
+          "doneCounts": "work-hours",
+          "labels": "project",
+          "showCost": true,
+          "figures": [
+            "waiting",
+            "work",
+            "response",
+            "parallel",
+            "cost"
+          ],
+          "projects": [],
+          "agents": [],
+          "maxLanes": 0
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "hours": {
+            "title": "Hours shown",
+            "default": 3,
+            "x-ui": {
+              "label": {
+                "en": "Hours shown",
+                "es": "Horas que se ven",
+                "de": "Angezeigte Stunden",
+                "zh-Hans": "显示的小时数",
+                "zh-Hant": "顯示的小時數"
+              },
+              "unit": "h"
+            },
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "period": {
+            "title": "Figures of",
+            "default": "today",
+            "x-ui": {
+              "label": {
+                "en": "Figures of",
+                "es": "Cifras de",
+                "de": "Zahlen für",
+                "zh-Hans": "统计范围",
+                "zh-Hant": "統計範圍"
+              },
+              "labels": {
+                "today": {
+                  "en": "Today",
+                  "es": "Hoy",
+                  "de": "Heute",
+                  "zh-Hans": "今天",
+                  "zh-Hant": "今天"
+                },
+                "window": {
+                  "en": "The hours shown",
+                  "es": "Las horas que se ven",
+                  "de": "Die angezeigten Stunden",
+                  "zh-Hans": "显示的时段",
+                  "zh-Hant": "顯示的時段"
+                }
+              }
+            },
+            "type": "string",
+            "enum": [
+              "today",
+              "window"
+            ]
+          },
+          "doneCounts": {
+            "title": "A finished session waits for you",
+            "description": "Blocked ones (a permission prompt, a question) always count. A finished one waiting for your next task: during your working hours (Settings), always, or never.",
+            "default": "work-hours",
+            "x-ui": {
+              "label": {
+                "en": "A finished session waits for you",
+                "es": "Una sesión terminada te espera",
+                "de": "Eine fertige Sitzung wartet auf dich",
+                "zh-Hans": "已完成的会话算作等你",
+                "zh-Hant": "已完成的工作階段算作等你"
+              },
+              "help": {
+                "en": "Blocked ones (a permission prompt, a question) always count. A finished one waiting for your next task: during your working hours (Settings), always, or never.",
+                "es": "Las bloqueadas (un permiso, una pregunta) siempre cuentan. Una terminada que espera tu siguiente encargo: en tu horario (Ajustes), siempre o nunca.",
+                "de": "Blockierte (eine Berechtigungsabfrage, eine Frage) zählen immer. Eine fertige, die auf deinen nächsten Auftrag wartet: in deiner Arbeitszeit (Einstellungen), immer oder nie.",
+                "zh-Hans": "被阻塞的会话（权限请求、提问）始终计入。已完成、等你下达新任务的会话：在你的工作时间内（设置）、始终或从不计入。",
+                "zh-Hant": "被阻塞的工作階段（權限請求、提問）一律計入。已完成、等你下達新任務的工作階段：在你的工作時間內（設定）、一律或從不計入。"
+              },
+              "labels": {
+                "work-hours": {
+                  "en": "In my working hours",
+                  "es": "En mi horario",
+                  "de": "In meiner Arbeitszeit",
+                  "zh-Hans": "在我的工作时间内",
+                  "zh-Hant": "在我的工作時間內"
+                },
+                "always": {
+                  "en": "Always",
+                  "es": "Siempre",
+                  "de": "Immer",
+                  "zh-Hans": "始终",
+                  "zh-Hant": "一律"
+                },
+                "never": {
+                  "en": "Never",
+                  "es": "Nunca",
+                  "de": "Nie",
+                  "zh-Hans": "从不",
+                  "zh-Hant": "從不"
+                }
+              }
+            },
+            "type": "string",
+            "enum": [
+              "work-hours",
+              "always",
+              "never"
+            ]
+          },
+          "labels": {
+            "title": "Lane labels",
+            "description": "None: numbers only, for a panel others see.",
+            "default": "project",
+            "x-ui": {
+              "label": {
+                "en": "Lane labels",
+                "es": "Etiquetas de los carriles",
+                "de": "Spurbeschriftung",
+                "zh-Hans": "泳道标签",
+                "zh-Hant": "泳道標籤"
+              },
+              "help": {
+                "en": "None: numbers only, for a panel others see.",
+                "es": "Nada: solo números, para un panel que ven otros.",
+                "de": "Keine: nur Nummern, für ein Panel, das andere sehen.",
+                "zh-Hans": "无：只显示编号，适合他人可见的面板。",
+                "zh-Hant": "無：只顯示編號，適合他人可見的面板。"
+              },
+              "labels": {
+                "project": {
+                  "en": "Project",
+                  "es": "Proyecto",
+                  "de": "Projekt",
+                  "zh-Hans": "项目",
+                  "zh-Hant": "專案"
+                },
+                "project-model": {
+                  "en": "Project and model",
+                  "es": "Proyecto y modelo",
+                  "de": "Projekt und Modell",
+                  "zh-Hans": "项目和模型",
+                  "zh-Hant": "專案和模型"
+                },
+                "none": {
+                  "en": "None",
+                  "es": "Nada",
+                  "de": "Keine",
+                  "zh-Hans": "无",
+                  "zh-Hant": "無"
+                }
+              }
+            },
+            "type": "string",
+            "enum": [
+              "project",
+              "project-model",
+              "none"
+            ]
+          },
+          "showCost": {
+            "title": "Show cost",
+            "description": "Dollars at API list prices, as the agents plugin counts them; not what a subscription costs.",
+            "default": true,
+            "x-ui": {
+              "label": {
+                "en": "Show cost",
+                "es": "Mostrar el coste",
+                "de": "Kosten zeigen",
+                "zh-Hans": "显示费用",
+                "zh-Hant": "顯示費用"
+              },
+              "help": {
+                "en": "Dollars at API list prices, as the agents plugin counts them; not what a subscription costs.",
+                "es": "Dólares a precio de lista de la API, como los cuenta el plugin de agentes; no lo que cuesta una suscripción.",
+                "de": "Dollar zu API-Listenpreisen, wie das Agenten-Plugin sie zählt; nicht, was ein Abo kostet.",
+                "zh-Hans": "按 API 标价计算的美元，由智能体插件统计；不是订阅费用。",
+                "zh-Hant": "按 API 牌價計算的美元，由代理外掛統計；不是訂閱費用。"
+              }
+            },
+            "type": "boolean"
+          },
+          "figures": {
+            "title": "Figures",
+            "description": "Which, in this order, as many as fit. Empty: all.",
+            "default": [
+              "waiting",
+              "work",
+              "response",
+              "parallel",
+              "cost"
+            ],
+            "x-ui": {
+              "label": {
+                "en": "Figures",
+                "es": "Cifras",
+                "de": "Zahlen",
+                "zh-Hans": "统计数字",
+                "zh-Hant": "統計數字"
+              },
+              "help": {
+                "en": "Which, in this order, as many as fit. Empty: all.",
+                "es": "Cuáles, en este orden, tantas como quepan. Vacío: todas.",
+                "de": "Welche, in dieser Reihenfolge, so viele wie passen. Leer: alle.",
+                "zh-Hans": "显示哪些、按此顺序，放得下多少显示多少。留空：全部。",
+                "zh-Hant": "顯示哪些、依此順序，放得下多少顯示多少。留空：全部。"
+              }
+            },
+            "type": "array",
+            "items": {
+              "default": "waiting",
+              "x-ui": {
+                "labels": {
+                  "waiting": {
+                    "en": "Time waiting for you",
+                    "es": "Tiempo esperándote",
+                    "de": "Zeit, die auf dich wartet",
+                    "zh-Hans": "等你的时间",
+                    "zh-Hant": "等你的時間"
+                  },
+                  "work": {
+                    "en": "Agent time working",
+                    "es": "Tiempo de agente trabajando",
+                    "de": "Arbeitszeit der Agenten",
+                    "zh-Hans": "智能体工作时间",
+                    "zh-Hant": "代理工作時間"
+                  },
+                  "response": {
+                    "en": "Your response time",
+                    "es": "Tu tiempo de respuesta",
+                    "de": "Deine Antwortzeit",
+                    "zh-Hans": "你的响应时间",
+                    "zh-Hant": "你的回應時間"
+                  },
+                  "parallel": {
+                    "en": "Sessions at once",
+                    "es": "Sesiones a la vez",
+                    "de": "Sitzungen gleichzeitig",
+                    "zh-Hans": "同时进行的会话",
+                    "zh-Hant": "同時進行的工作階段"
+                  },
+                  "cost": {
+                    "en": "Cost and tokens",
+                    "es": "Coste y tokens",
+                    "de": "Kosten und Tokens",
+                    "zh-Hans": "费用和 token",
+                    "zh-Hant": "費用和 token"
+                  }
+                }
+              },
+              "type": "string",
+              "enum": [
+                "waiting",
+                "work",
+                "response",
+                "parallel",
+                "cost"
+              ]
+            },
+            "maxItems": 5
+          },
+          "projects": {
+            "title": "Projects",
+            "description": "Their names or folders. Empty: all.",
+            "default": [],
+            "x-ui": {
+              "label": {
+                "en": "Projects",
+                "es": "Proyectos",
+                "de": "Projekte",
+                "zh-Hans": "项目",
+                "zh-Hant": "專案"
+              },
+              "help": {
+                "en": "Their names or folders. Empty: all.",
+                "es": "Sus nombres o carpetas. Vacío: todos.",
+                "de": "Namen oder Ordner. Leer: alle.",
+                "zh-Hans": "名称或文件夹。留空：全部。",
+                "zh-Hant": "名稱或資料夾。留空：全部。"
+              },
+              "widget": "filter"
+            },
+            "type": "array",
+            "items": {
+              "default": "",
+              "x-ui": {
+                "placeholder": "name, group/*, !old-*"
+              },
+              "type": "string"
+            },
+            "x-filter": true
+          },
+          "agents": {
+            "title": "Agents",
+            "description": "claude, codex, agy, gemini… Empty: all.",
+            "default": [],
+            "x-ui": {
+              "label": {
+                "en": "Agents",
+                "es": "Agentes",
+                "de": "Agenten",
+                "zh-Hans": "智能体",
+                "zh-Hant": "代理"
+              },
+              "help": {
+                "en": "claude, codex, agy, gemini… Empty: all.",
+                "es": "claude, codex, agy, gemini… Vacío: todos.",
+                "de": "claude, codex, agy, gemini … Leer: alle.",
+                "zh-Hans": "claude、codex、agy、gemini…… 留空：全部。",
+                "zh-Hant": "claude、codex、agy、gemini…… 留空：全部。"
+              },
+              "widget": "filter"
+            },
+            "type": "array",
+            "items": {
+              "default": "",
+              "x-ui": {
+                "placeholder": "name, group/*, !old-*"
+              },
+              "type": "string"
+            },
+            "x-filter": true
+          },
+          "maxLanes": {
+            "title": "Lanes at most",
+            "description": "0: as many as fit; the rest, as +N.",
+            "default": 0,
+            "x-ui": {
+              "label": {
+                "en": "Lanes at most",
+                "es": "Carriles como mucho",
+                "de": "Höchstens Spuren",
+                "zh-Hans": "最多泳道数",
+                "zh-Hant": "最多泳道數"
+              },
+              "help": {
+                "en": "0: as many as fit; the rest, as +N.",
+                "es": "0: tantos como quepan; el resto, como +N.",
+                "de": "0: so viele wie passen; der Rest als +N.",
+                "zh-Hans": "0：放得下多少显示多少；其余显示为 +N。",
+                "zh-Hant": "0：放得下多少顯示多少；其餘顯示為 +N。"
+              }
+            },
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30
+          }
+        }
+      },
+      "screenshot": "docs/timeline.png",
+      "animated": false,
+      "urgent": true
+    }
+  ],
+  "sources": [
+    {
+      "type": "flow/history",
+      "name": {
+        "en": "Agents’ history",
+        "es": "Historia de los agentes",
+        "de": "Verlauf der Agenten",
+        "zh-Hans": "智能体历史",
+        "zh-Hant": "代理歷史"
+      },
+      "description": {
+        "en": "What each AI agent session did over the last hours (working, waiting for you, finished, idle), from the agents plugin’s sessions, kept in RAM. Nothing of what the sessions say.",
+        "es": "Qué hizo cada sesión de agente IA en las últimas horas (trabajar, esperarte, terminar, nada), a partir de las sesiones del plugin de agentes, guardado en RAM. Nada de lo que dicen las sesiones.",
+        "de": "Was jede KI-Agenten-Sitzung in den letzten Stunden tat (arbeiten, auf dich warten, fertig, untätig), aus den Sitzungen des Agenten-Plugins, im RAM gehalten. Nichts von dem, was die Sitzungen sagen.",
+        "zh-Hans": "每个 AI 智能体会话在过去几小时做了什么（工作、等你、完成、空闲），取自智能体插件的会话，保存在内存中。不含会话的任何内容。",
+        "zh-Hant": "每個 AI 代理工作階段在過去幾小時做了什麼（工作、等你、完成、閒置），取自代理外掛的工作階段，保存在記憶體中。不含工作階段的任何內容。"
+      },
+      "polled": true,
+      "intervalMs": 60000,
+      "reads": [
+        "agents/sessions"
+      ],
+      "options": {
+        "default": {
+          "keepMs": 172800000,
+          "waitAlertMs": 0
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "keepMs": {
+            "title": "Keep the history for",
+            "description": "In RAM: a reboot forgets it. Two days let today be compared with yesterday.",
+            "default": 172800000,
+            "x-ui": {
+              "label": {
+                "en": "Keep the history for",
+                "es": "Guardar la historia durante",
+                "de": "Verlauf aufbewahren für",
+                "zh-Hans": "历史保留时长",
+                "zh-Hant": "歷史保留時長"
+              },
+              "help": {
+                "en": "In RAM: a reboot forgets it. Two days let today be compared with yesterday.",
+                "es": "En RAM: al reiniciar el equipo se olvida. Con dos días, hoy se compara con ayer.",
+                "de": "Im RAM: Ein Neustart vergisst ihn. Mit zwei Tagen lässt sich heute mit gestern vergleichen.",
+                "zh-Hans": "保存在内存中：重启电脑后清空。保留两天即可将今天与昨天比较。",
+                "zh-Hant": "保存在記憶體中：重新開機後清空。保留兩天即可將今天與昨天比較。"
+              },
+              "unit": "ms"
+            },
+            "type": "integer",
+            "minimum": 86400000,
+            "maximum": 604800000
+          },
+          "waitAlertMs": {
+            "title": "Alert when one waits for you longer than",
+            "description": "A permission prompt or a question, on every screen. 0: never.",
+            "default": 0,
+            "x-ui": {
+              "label": {
+                "en": "Alert when one waits for you longer than",
+                "es": "Avisar cuando una te espere más de",
+                "de": "Hinweis, wenn eine länger wartet als",
+                "zh-Hans": "等待你超过此时长时提醒",
+                "zh-Hant": "等待你超過此時長時提醒"
+              },
+              "help": {
+                "en": "A permission prompt or a question, on every screen. 0: never.",
+                "es": "Un permiso o una pregunta, en todas las pantallas. 0: nunca.",
+                "de": "Eine Berechtigungsabfrage oder eine Frage, auf jedem Bildschirm. 0: nie.",
+                "zh-Hans": "权限请求或提问，会显示在所有屏幕上。0：从不。",
+                "zh-Hant": "權限請求或提問，會顯示在所有螢幕上。0：從不。"
+              },
+              "unit": "ms"
+            },
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  ],
+  "interludes": [],
+  "templates": [
+    {
+      "id": "flow",
+      "name": {
+        "en": "Agents’ flow",
+        "es": "Flujo de los agentes",
+        "de": "Fluss der Agenten",
+        "zh-Hans": "智能体工作流",
+        "zh-Hant": "代理工作流"
+      },
+      "icon": "chart-gantt",
+      "widgets": [
+        "flow/timeline"
+      ],
+      "layouts": [
+        "wide"
+      ]
+    }
+  ],
+  "support": {
+    "issues": "https://github.com/kiosko-lcd/kiosko-plugin-flow/issues",
+    "docs": "https://github.com/kiosko-lcd/kiosko-plugin-flow#readme"
+  },
+  "resources": {
+    "memoryMb": 15,
+    "cpu": "low",
+    "note": {
+      "en": "A look at the sessions when they change and once a minute; the history is a few dozen kilobytes in RAM.",
+      "es": "Una mirada a las sesiones cuando cambian y una vez por minuto; la historia son unas decenas de kilobytes en RAM.",
+      "de": "Ein Blick auf die Sitzungen, wenn sie sich ändern, und einmal pro Minute; der Verlauf sind ein paar Dutzend Kilobyte im RAM.",
+      "zh-Hans": "会话变化时以及每分钟查看一次；历史记录只占内存中几十 KB。",
+      "zh-Hant": "工作階段變化時以及每分鐘查看一次；歷史紀錄只占記憶體中幾十 KB。"
+    }
+  }
+}
