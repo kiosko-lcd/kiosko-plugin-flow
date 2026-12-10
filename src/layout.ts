@@ -94,7 +94,11 @@ export interface Waiting {
   since: number;
 }
 
-/** Who waits for you now, the longest first. Finished ones only when they count (see DoneCounts). */
+/**
+ * Who waits for you now: first the sessions blocked on you (a permission or a
+ * question: they hold work back), then the finished ones, each the longest
+ * first. Finished ones only when they count (see DoneCounts).
+ */
 export function queueOf(lanes: readonly Lane[], includeDone: boolean): Waiting[] {
   const out: Waiting[] = [];
   for (const lane of lanes) {
@@ -102,7 +106,8 @@ export function queueOf(lanes: readonly Lane[], includeDone: boolean): Waiting[]
     if (!open) continue;
     if (open.state === 'permission' || open.state === 'waiting' || (open.state === 'ready' && includeDone)) out.push({ lane, state: open.state, since: open.from });
   }
-  return out.sort((a, b) => a.since - b.since || a.lane.id.localeCompare(b.lane.id));
+  const blocked = (w: Waiting): number => (w.state === 'ready' ? 1 : 0);
+  return out.sort((a, b) => blocked(a) - blocked(b) || a.since - b.since || a.lane.id.localeCompare(b.lane.id));
 }
 
 /** The lanes' rows inside the lanes' box: the label column, the plot, the rows and the axis. */

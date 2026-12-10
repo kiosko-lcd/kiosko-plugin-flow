@@ -26,7 +26,7 @@ It needs **Kiosko 0.2.24** or later and the **AI agents** plugin (`kiosko-plugin
 
 On a wide tile (a 1920×462 bar, 1280×308), three parts:
 
-- **Left, what claims you now**: the sessions waiting for you, **the longest wait first** and big, with its project, what it asks (*permission*, *question*, or *finished*) and for how long. Empty: *Nobody is waiting for you*.
+- **Left, what claims you now**: the sessions waiting for you, **those blocked on you first** (a permission or a question holds work back), then the finished ones, each group the longest wait first, the first one big, with its project, what it asks (*permission*, *question*, or *finished*) and for how long. Empty: *Nobody is waiting for you*.
 - **Middle, the lanes**: a row per session of the last hours (1 to 8, 3 by default), the line of **now** on the right. Its stretches:
 
   | | |

@@ -39,13 +39,13 @@ test('it paints inside its box at the sizes panels have, in every language, case
   }
 });
 
-test('the bar: who waits for you, the longest first, the lanes and today’s figures', () => {
+test('the bar: who waits for you, blocked first, the lanes and today’s figures', () => {
   const r = renderWidget(timeline, { now: NOW, locale: 'es', size: { w: 1920, h: 462 }, sources: of() });
   const t = all(r);
   assert.ok(r.texts.some((x) => /^Te esperan · 3$/i.test(x)), t);
-  // The queue: user-manual (finished 25 min ago) before shop-web (permission, 12 min) before infra (question, 4 min).
+  // The queue: shop-web (permission, 12 min) before infra (question, 4 min), then user-manual (finished 25 min ago).
   const q = r.texts.findIndex((x) => /^Te esperan/.test(x));
-  const order = ['user-manual', 'shop-web', 'infra'].map((p) => r.texts.indexOf(p, q));
+  const order = ['shop-web', 'infra', 'user-manual'].map((p) => r.texts.indexOf(p, q));
   assert.ok(order.every((i) => i >= 0) && order[0]! < order[1]! && order[1]! < order[2]!, t);
   for (const s of ['25 min', '12 min', '4 min', 'Trabajando', 'Bloqueada por ti', 'ahora', 'Hoy', 'Esperándote', 'Tu respuesta', 'payments-api', 'db-migration']) assert.ok(r.texts.some((x) => x.includes(s)), `${s}: ${t}`);
   assert.ok(r.texts.some((x) => /del tiempo de agente/.test(x)), t);
@@ -114,9 +114,9 @@ test('the queue’s rows never overlap and stay in their box, however many wait'
   }
 });
 
-test('the queue: the longest wait first, finished ones only when they count', () => {
+test('the queue: blocked sessions first, each group the longest wait first, finished ones only when they count', () => {
   const h = demoHistory(NOW);
-  assert.deepEqual(queueOf(h.lanes, true).map((w) => [w.lane.project, w.state]), [['user-manual', 'ready'], ['shop-web', 'permission'], ['infra', 'waiting']]);
+  assert.deepEqual(queueOf(h.lanes, true).map((w) => [w.lane.project, w.state]), [['shop-web', 'permission'], ['infra', 'waiting'], ['user-manual', 'ready']]);
   assert.deepEqual(queueOf(h.lanes, false).map((w) => w.lane.project), ['shop-web', 'infra']);
 });
 
@@ -166,7 +166,7 @@ test('a tap on a lane shows its session; on it again, or elsewhere, goes back', 
   const q = queueLayout(plan.queue, demoHistory(NOW), opts());
   const row = q.rows[0]!;
   const qt = (await tapWidget(timeline, { fx: (row.x + 10) / size.w, fy: (row.y + row.h / 2) / size.h }, { size, sources: of(), now: NOW })) as { view?: { lane: string } };
-  assert.equal(qt.view?.lane, 'demo-manual');
+  assert.equal(qt.view?.lane, 'demo-shop');
   // Nothing there: passed on.
   const none = (await tapWidget(timeline, { fx: (plan.figures.x + 5) / size.w, fy: (plan.figures.y + 5) / size.h }, { size, sources: of(), now: NOW })) as { pass?: boolean };
   assert.equal(none.pass, true);
