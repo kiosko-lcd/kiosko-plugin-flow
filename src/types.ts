@@ -32,6 +32,8 @@ export interface SessionIn {
 export const SESSIONS = 'agents/sessions';
 /** This plugin's history. */
 export const HISTORY = 'flow/history';
+/** The heat map's weeks, from the history's hourly summary. */
+export const WEEK = 'flow/week';
 
 /**
  * What a stretch of a lane means for productivity:

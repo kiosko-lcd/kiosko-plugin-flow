@@ -52,9 +52,18 @@ test('no history file (a reboot emptied the RAM folder) or a broken one: it star
 
 test('a cache folder that can’t be written leaves the history in memory', async () => {
   forgetHistory();
-  const h = await readHistory({ cacheDir: '/proc/flow-cannot-write', now: T0, sessions: sessions('active', T0), keepMs: KEEP });
-  assert.equal(h.lanes.length, 1);
-  forgetHistory();
+  // A file where the folder should be: mkdir fails at once with ENOTDIR. (Not a path in /proc:
+  // on some kernels a recursive mkdir there gets ENOENT for ever and never returns.)
+  const dir = mkdtempSync(join(tmpdir(), 'flow-test-'));
+  try {
+    const notADir = join(dir, 'file');
+    writeFileSync(notADir, '');
+    const h = await readHistory({ cacheDir: join(notADir, 'cache'), now: T0, sessions: sessions('active', T0), keepMs: KEEP });
+    assert.equal(h.lanes.length, 1);
+  } finally {
+    forgetHistory();
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('alerts: off by default; on, one per session blocked on you longer than asked', () => {
